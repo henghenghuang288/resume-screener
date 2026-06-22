@@ -1,27 +1,37 @@
-# 简历批量筛选助手
+# Resume Batch Screener
 
-上传一份 JD + 多份简历,AI 逐份打分说明匹配度,按分数排序,高分排前。
+> 🇨🇳 [中文版见下方](#中文说明)
 
-## 核心设计
+Upload a JD + multiple resumes. The AI scores each resume against the JD in parallel, returning: match score (0–100), highlights, gaps, interview recommendation, and one-line summary. Results sorted by score.
 
-- **并发筛选**:各简历互相独立,用 `asyncio.gather` 并发评分,10 份简历的耗时约等于 1 份的耗时
-- **基于 JD 打分**:评分标准锁定在 JD 文本本身,不凭感觉,只看 JD 写了什么、简历里有没有对应的
-- **结构化输出**:每份简历给出匹配分(0-100)、亮点、缺口、是否推荐面试、一句话总结
-- **离线降级**:无 key 时用关键词重叠度做简化打分,整条流程可演示
+## Key Design
 
-## 与其他三个项目的关系
+**Genuine concurrency.** Resumes are independent — scoring resume A doesn't depend on resume B's result. Uses `asyncio.gather` so 10 resumes take roughly the same time as 1.
 
-| 项目 | 形态 |
-|------|------|
-| doc-qa-agent | 问答型:基于文档精确回答 |
-| ecom-agent-crew | 协作型:多角色接力生成 |
-| contract-review-agent | 审查型:逐条标记风险 |
-| resume-screener(本项目) | 评估型:批量对比打分 |
+**JD-anchored scoring.** The system prompt explicitly requires scoring based only on what the JD states — not general impressions. Prevents "halo effect" where a well-formatted resume scores higher than a well-matched one.
 
-## 运行
+**Structured output.** Returns highlights and gaps as arrays (not a prose paragraph), so downstream tools or humans can act on specific items without re-parsing.
+
+## Offline Mode
+
+Keyword overlap scoring when no API key is configured — demonstrates the full pipeline structure without token cost.
+
+## Stack
+
+Python · FastAPI · asyncio · DeepSeek/OpenAI-compatible · Docker
+
+## Quick Start
 
 ```bash
 pip install -r requirements.txt
-export DEEPSEEK_API_KEY=sk-xxxx  # 可选
+export DEEPSEEK_API_KEY=sk-xxxx   # optional
 uvicorn backend.main:app --reload
 ```
+
+---
+
+## 中文说明
+
+上传 JD + 多份简历，AI 并发打分，按分数排序，输出匹配度、亮点、缺口、是否推荐面试。
+
+各简历独立无依赖，asyncio.gather 并发处理，多份简历耗时约等于一份。评分严格基于 JD 文本，不凭感觉——防止"印象分"。
