@@ -15,6 +15,24 @@ class ScreenRequest(BaseModel):
     jd: str
     resumes: list[Resume]
 
+@app.get("/api/info")
+def info():
+    """项目信息接口——面试官打开API第一眼就能看到这是什么。"""
+    return {
+        "name": "简历批量筛选助手",
+        "name_en": "Resume Batch Screener",
+        "version": "1.0.0",
+        "description": "上传JD+多份简历，并发打分，按匹配度排序",
+        "description_en": "Upload JD + resumes, parallel scoring, sorted by match score",
+        "architecture": "parallel scoring (asyncio.gather), JD-anchored evaluation",
+        "github": "https://github.com/henghenghuang288/resume-screener",
+        "endpoints": [
+                "/api/health",
+                "/api/screen"
+        ]
+}
+
+
 @app.get("/api/health")
 def health():
     return {"status": "ok", "live_mode": is_live()}
