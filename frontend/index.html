@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>简历批量筛选助手</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f0f4f8;--surface:#fff;--ink:#1a202c;--soft:#64748b;--line:#e2e8f0;--blue:#2563eb;--blue-bg:#eff6ff;--green:#16a34a;--green-bg:#f0fdf4;--amber:#d97706;--amber-bg:#fffbeb;--red:#dc2626;--red-bg:#fef2f2;--radius:10px;--mono:'IBM Plex Mono',monospace;--body:'Inter',system-ui,sans-serif;}
+*{box-sizing:border-box;}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);}
+.top{display:flex;align-items:center;justify-content:space-between;padding:16px 24px;background:var(--surface);border-bottom:1px solid var(--line);flex-wrap:wrap;gap:8px;}
+.brand{font-weight:700;font-size:17px;}
+.mode{font-family:var(--mono);font-size:11.5px;padding:4px 10px;border-radius:20px;background:var(--line);color:var(--soft);}
+.mode.live{background:var(--green-bg);color:var(--green);}
+.wrap{max-width:1100px;margin:0 auto;padding:24px;display:grid;grid-template-columns:1fr 1fr;gap:20px;}
+@media(max-width:720px){.wrap{grid-template-columns:1fr;}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;}
+.panel h2{font-size:14px;font-weight:600;color:var(--soft);text-transform:uppercase;letter-spacing:.05em;margin:0 0 12px;}
+textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px;font-family:var(--mono);font-size:13px;color:var(--ink);resize:vertical;background:var(--bg);}
+textarea:focus{outline:none;border-color:var(--blue);}
+.resume-entry{border:1px solid var(--line);border-radius:8px;padding:12px;margin-bottom:10px;background:var(--bg);}
+.resume-entry input{width:100%;border:none;border-bottom:1px solid var(--line);padding:5px 0;font-family:var(--body);font-size:13px;margin-bottom:8px;background:transparent;}
+.resume-entry input:focus{outline:none;border-color:var(--blue);}
+.add-btn{width:100%;border:1px dashed var(--line);border-radius:8px;padding:9px;font-size:13px;color:var(--soft);cursor:pointer;background:none;margin-top:6px;}
+.add-btn:hover{border-color:var(--blue);color:var(--blue);}
+.run-btn{width:100%;background:var(--blue);color:#fff;border:none;border-radius:8px;padding:12px;font-weight:600;font-size:15px;cursor:pointer;margin-top:14px;}
+.run-btn:hover:not(:disabled){filter:brightness(1.08);}
+.run-btn:disabled{opacity:.5;cursor:not-allowed;}
+.results-panel{grid-column:1/-1;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:18px;}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:18px;}
+.stat{flex:1;min-width:100px;border:1px solid var(--line);border-radius:8px;padding:12px 14px;}
+.stat .n{font-family:var(--mono);font-weight:600;font-size:24px;}
+.stat .l{font-size:12px;color:var(--soft);margin-top:3px;}
+.card{border:1px solid var(--line);border-radius:var(--radius);padding:15px;margin-bottom:12px;}
+.card.rec{border-left:4px solid var(--green);}
+.card.norec{border-left:4px solid var(--line);}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:10px;flex-wrap:wrap;}
+.score{font-family:var(--mono);font-weight:600;font-size:22px;}
+.score.hi{color:var(--green);} .score.mid{color:var(--amber);} .score.lo{color:var(--red);}
+.name{font-weight:600;font-size:15px;}
+.badge{font-family:var(--mono);font-size:11px;padding:2px 8px;border-radius:4px;}
+.badge.rec{background:var(--green-bg);color:var(--green);}
+.badge.norec{background:var(--line);color:var(--soft);}
+.summary{font-size:13.5px;color:var(--soft);margin-bottom:10px;}
+.kv{margin-bottom:8px;font-size:13px;}
+.k{font-family:var(--mono);font-size:11px;color:var(--soft);margin-bottom:3px;}
+ul.chips{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px;}
+ul.chips li{background:var(--bg);border:1px solid var(--line);border-radius:5px;padding:3px 9px;font-size:12.5px;}
+ul.chips.gap li{background:var(--amber-bg);border-color:#fde68a;}
+.meta{display:flex;gap:14px;flex-wrap:wrap;margin-top:14px;padding:10px 14px;background:var(--bg);border-radius:8px;font-family:var(--mono);font-size:12px;color:var(--soft);}
+.meta b{color:var(--ink);}
+.empty{text-align:center;color:var(--soft);padding:24px 0;font-size:14px;}
+</style>
+</head>
+<body>
+<div class="top">
+  <div class="brand">简历批量筛选助手</div>
+  <div class="mode" id="modePill">检测中…</div>
+</div>
+<div class="wrap">
+  <div class="panel">
+    <h2>岗位 JD</h2>
+    <textarea id="jd" rows="12" placeholder="粘贴岗位描述…">招聘AI前线部署工程师(FDE)
+
+要求:
+- 有大模型应用开发经验(RAG/Agent/Tool Calling)
+- 能与客户沟通需求,把业务拆解成技术方案
+- 有私有化部署经验
+- Python 开发能力,会用 Docker
+- 不限学历,看重实际能力</textarea>
+  </div>
+  <div class="panel">
+    <h2>候选人简历 <span style="font-weight:400;color:var(--soft);font-size:12px">每份单独填写</span></h2>
+    <div id="resumeList">
+      <div class="resume-entry">
+        <input placeholder="候选人姓名" value="张三(应届·计算机)" />
+        <textarea rows="4" placeholder="简历内容…">计算机专业应届生,做过LangChain RAG项目,熟悉Python,会Docker,没有客户沟通经验</textarea>
+      </div>
+      <div class="resume-entry">
+        <input placeholder="候选人姓名" value="李四(转岗·市场营销)" />
+        <textarea rows="4" placeholder="简历内容…">市场营销专业,自学AI开发,独立搭建企业文档问答Agent并私有化部署,能与客户沟通需求拆解业务场景,有评估体系</textarea>
+      </div>
+      <div class="resume-entry">
+        <input placeholder="候选人姓名" value="王五(3年Java)" />
+        <textarea rows="4" placeholder="简历内容…">Java后端3年,做过微服务和数据库优化,无AI应用开发经验,有意转型</textarea>
+      </div>
+    </div>
+    <button class="add-btn" id="addBtn">+ 添加一份简历</button>
+    <button class="run-btn" id="runBtn">开始筛选</button>
+  </div>
+  <div class="results-panel" id="resultsPanel">
+    <div class="empty">填好 JD 和简历,点"开始筛选",结果会按分数排列在这里。</div>
+  </div>
+</div>
+<script>
+const modePill=document.getElementById('modePill');
+const runBtn=document.getElementById('runBtn');
+const addBtn=document.getElementById('addBtn');
+const list=document.getElementById('resumeList');
+const panel=document.getElementById('resultsPanel');
+fetch('/api/health').then(r=>r.json()).then(d=>{
+  modePill.textContent=d.live_mode?'智能筛选 · 在线':'离线规则模式';
+  modePill.classList.toggle('live',d.live_mode);
+}).catch(()=>{modePill.textContent='后端未连接';});
+function esc(s){const d=document.createElement('div');d.textContent=s==null?'':String(s);return d.innerHTML;}
+addBtn.addEventListener('click',()=>{
+  const e=document.createElement('div'); e.className='resume-entry';
+  e.innerHTML='<input placeholder="候选人姓名"/><textarea rows="4" placeholder="简历内容…"></textarea>';
+  list.appendChild(e);
+});
+function getResumes(){
+  return Array.from(list.querySelectorAll('.resume-entry')).map(e=>({
+    name:e.querySelector('input').value.trim()||'候选人',
+    text:e.querySelector('textarea').value.trim()
+  })).filter(r=>r.text);
+}
+function scoreClass(s){return s>=70?'hi':s>=50?'mid':'lo';}
+function render(d){
+  const rec=d.recommended_count, total=d.total_resumes;
+  const stats='<div class="stats">'
+    +'<div class="stat"><div class="n">'+total+'</div><div class="l">总人数</div></div>'
+    +'<div class="stat"><div class="n" style="color:var(--green)">'+rec+'</div><div class="l">推荐面试</div></div>'
+    +'<div class="stat"><div class="n" style="color:var(--soft)">'+(total-rec)+'</div><div class="l">暂不推荐</div></div>'
+    +'</div>';
+  const cards=d.results.map(r=>{
+    const sc=r.score||0, isRec=r.recommend;
+    return '<div class="card '+(isRec?'rec':'norec')+'">'
+      +'<div class="card-head">'
+      +'<span class="score '+scoreClass(sc)+'">'+sc+'</span>'
+      +'<span class="name">'+esc(r.name)+'</span>'
+      +'<span class="badge '+(isRec?'rec':'norec')+'">'+(isRec?'✓ 推荐面试':'暂不推荐')+'</span>'
+      +'</div>'
+      +(r.summary?'<div class="summary">'+esc(r.summary)+'</div>':'')
+      +(r.highlights&&r.highlights.length?'<div class="kv"><div class="k">亮点</div><ul class="chips">'+r.highlights.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')
+      +(r.gaps&&r.gaps.length?'<div class="kv"><div class="k">缺口</div><ul class="chips gap">'+r.gaps.map(x=>'<li>'+esc(x)+'</li>').join('')+'</ul></div>':'')
+      +'</div>';
+  }).join('');
+  const meta='<div class="meta"><span>模式 <b>'+esc(d.mode)+'</b></span><span>耗时 <b>'+(d.total_latency_ms||'-')+' ms</b></span><span>Token <b>'+(d.total_tokens||'—')+'</b></span></div>';
+  panel.innerHTML=stats+cards+meta;
+}
+runBtn.addEventListener('click',async()=>{
+  const resumes=getResumes();
+  if(!resumes.length){alert('请至少填一份简历');return;}
+  runBtn.disabled=true; runBtn.textContent='筛选中…';
+  panel.innerHTML='<div class="empty">并发评估中,多份简历同时处理…</div>';
+  try{
+    const r=await fetch('/api/screen',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({jd:document.getElementById('jd').value,resumes})}).then(r=>r.json());
+    if(r.detail){panel.innerHTML='<div class="empty">'+esc(r.detail)+'</div>';}
+    else{render(r);}
+  }catch(e){panel.innerHTML='<div class="empty">请求失败,请确认后端已启动。</div>';}
+  finally{runBtn.disabled=false;runBtn.textContent='开始筛选';}
+});
+</script>
+</body>
+</html>
